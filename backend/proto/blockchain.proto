@@ -1,0 +1,247 @@
+syntax = "proto3";
+
+package rwa.blockchain;
+
+option go_package = "github.com/rohanranjan/custom-rwa-system/proto/blockchain";
+
+// BlockchainService handles blockchain operations across multiple chains
+service BlockchainService {
+  // Deploy a new token contract
+  rpc DeployToken(DeployTokenRequest) returns (DeployTokenResponse);
+  
+  // Mint tokens to an address
+  rpc MintToken(MintTokenRequest) returns (MintTokenResponse);
+  
+  // Burn tokens from an address
+  rpc BurnToken(BurnTokenRequest) returns (BurnTokenResponse);
+  
+  // Transfer tokens between addresses
+  rpc TransferToken(TransferTokenRequest) returns (TransferTokenResponse);
+  
+  // Get token balance
+  rpc GetBalance(GetBalanceRequest) returns (GetBalanceResponse);
+  
+  // Get transaction details
+  rpc GetTransaction(GetTransactionRequest) returns (GetTransactionResponse);
+  
+  // Validate blockchain address
+  rpc ValidateAddress(ValidateAddressRequest) returns (ValidateAddressResponse);
+  
+  // Stream blockchain events (server streaming)
+  rpc StreamEvents(StreamEventsRequest) returns (stream BlockchainEvent);
+  
+  // Get supported chains
+  rpc GetSupportedChains(GetSupportedChainsRequest) returns (GetSupportedChainsResponse);
+  
+  // Register custom chain
+  rpc RegisterCustomChain(RegisterCustomChainRequest) returns (RegisterCustomChainResponse);
+  
+  // Get chain info
+  rpc GetChainInfo(GetChainInfoRequest) returns (GetChainInfoResponse);
+  
+  // Multi-chain balance query
+  rpc GetMultiChainBalance(GetMultiChainBalanceRequest) returns (GetMultiChainBalanceResponse);
+  
+  // Stream events from multiple chains (server streaming)
+  rpc StreamMultiChainEvents(StreamMultiChainEventsRequest) returns (stream BlockchainEvent);
+}
+
+// Chain Type enum
+enum ChainType {
+  CHAIN_TYPE_UNSPECIFIED = 0;
+  CHAIN_TYPE_EVM = 1;           // Ethereum, Polygon, BSC, etc.
+  CHAIN_TYPE_SOLANA = 2;        // Solana
+  CHAIN_TYPE_COSMOS = 3;        // Cosmos SDK chains
+  CHAIN_TYPE_CUSTOM = 4;        // Custom blockchain
+}
+
+// Deploy Token Request
+message DeployTokenRequest {
+  string chain = 1;              // Chain identifier (e.g., "ethereum", "polygon", "custom-chain-1")
+  ChainType chain_type = 2;      // Type of blockchain
+  string name = 3;
+  string symbol = 4;
+  int64 total_supply = 5;
+  int32 decimals = 6;
+  map<string, string> custom_params = 7;  // Custom parameters for specific chains
+}
+
+message DeployTokenResponse {
+  string token_address = 1;
+  string tx_hash = 2;
+  int64 block_number = 3;
+}
+
+// Mint Token Request
+message MintTokenRequest {
+  string chain = 1;
+  string token_address = 2;
+  string to_address = 3;
+  int64 amount = 4;
+}
+
+message MintTokenResponse {
+  string tx_hash = 1;
+  string status = 2;
+}
+
+// Burn Token Request
+message BurnTokenRequest {
+  string chain = 1;
+  string token_address = 2;
+  string from_address = 3;
+  int64 amount = 4;
+}
+
+message BurnTokenResponse {
+  string tx_hash = 1;
+  string status = 2;
+}
+
+// Transfer Token Request
+message TransferTokenRequest {
+  string chain = 1;
+  string token_address = 2;
+  string from_address = 3;
+  string to_address = 4;
+  int64 amount = 5;
+}
+
+message TransferTokenResponse {
+  string tx_hash = 1;
+  string status = 2;
+}
+
+// Get Balance Request
+message GetBalanceRequest {
+  string chain = 1;
+  string token_address = 2;
+  string address = 3;
+}
+
+message GetBalanceResponse {
+  int64 balance = 1;
+  int32 decimals = 2;
+}
+
+// Get Transaction Request
+message GetTransactionRequest {
+  string chain = 1;
+  string tx_hash = 2;
+}
+
+message GetTransactionResponse {
+  string tx_hash = 1;
+  string from_address = 2;
+  string to_address = 3;
+  int64 value = 4;
+  string status = 5;
+  int64 block_number = 6;
+  int64 gas_used = 7;
+  int64 timestamp = 8;
+}
+
+// Validate Address Request
+message ValidateAddressRequest {
+  string chain = 1;
+  string address = 2;
+}
+
+message ValidateAddressResponse {
+  bool is_valid = 1;
+}
+
+// Stream Events Request
+message StreamEventsRequest {
+  string chain = 1;
+  string token_address = 2;
+  repeated string event_types = 3; // mint, burn, transfer
+}
+
+// Blockchain Event (streamed)
+message BlockchainEvent {
+  string chain = 1;
+  ChainType chain_type = 2;
+  string event_type = 3;
+  string contract_address = 4;
+  string tx_hash = 5;
+  int64 block_number = 6;
+  string from_address = 7;
+  string to_address = 8;
+  int64 amount = 9;
+  int64 timestamp = 10;
+  map<string, string> metadata = 11;
+  bytes raw_data = 12;  // Raw event data for custom processing
+}
+
+// Get Supported Chains Request
+message GetSupportedChainsRequest {}
+
+message GetSupportedChainsResponse {
+  repeated ChainInfo chains = 1;
+}
+
+// Chain Info
+message ChainInfo {
+  string chain_id = 1;
+  string chain_name = 2;
+  ChainType chain_type = 3;
+  string rpc_url = 4;
+  string explorer_url = 5;
+  string native_currency = 6;
+  bool is_testnet = 7;
+  bool supports_smart_contracts = 8;
+  repeated string supported_standards = 9;  // ERC-20, SPL, IBC, etc.
+  map<string, string> custom_config = 10;
+}
+
+// Register Custom Chain Request
+message RegisterCustomChainRequest {
+  ChainInfo chain_info = 1;
+  string rpc_endpoint = 2;
+  string chain_id = 3;
+  map<string, string> adapter_config = 4;  // Configuration for custom adapter
+}
+
+message RegisterCustomChainResponse {
+  bool success = 1;
+  string message = 2;
+  string chain_id = 3;
+}
+
+// Get Chain Info Request
+message GetChainInfoRequest {
+  string chain_id = 1;
+}
+
+message GetChainInfoResponse {
+  ChainInfo chain_info = 1;
+}
+
+// Multi-Chain Balance Request
+message GetMultiChainBalanceRequest {
+  string address = 1;
+  string token_symbol = 2;  // Optional: filter by token
+  repeated string chain_ids = 3;  // Chains to query
+}
+
+message GetMultiChainBalanceResponse {
+  repeated ChainBalance balances = 1;
+  int64 total_value_usd = 2;  // Aggregated value
+}
+
+message ChainBalance {
+  string chain_id = 1;
+  string token_address = 2;
+  int64 balance = 3;
+  int32 decimals = 4;
+  double value_usd = 5;
+}
+
+// Stream Multi-Chain Events Request
+message StreamMultiChainEventsRequest {
+  repeated string chain_ids = 1;
+  string token_address = 2;  // Optional: filter by token
+  repeated string event_types = 3;
+  string user_address = 4;  // Optional: filter by user
+}

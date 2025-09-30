@@ -1,0 +1,95 @@
+syntax = "proto3";
+
+package rwa.events;
+
+option go_package = "github.com/rohanranjan/custom-rwa-system/proto/events";
+
+// EventService handles event processing and notifications
+service EventService {
+  // Subscribe to events (bidirectional streaming)
+  rpc Subscribe(stream SubscribeRequest) returns (stream Event);
+  
+  // Publish an event
+  rpc Publish(PublishEventRequest) returns (PublishEventResponse);
+  
+  // Get event history
+  rpc GetEventHistory(GetEventHistoryRequest) returns (GetEventHistoryResponse);
+}
+
+message SubscribeRequest {
+  string user_id = 1;
+  repeated string event_types = 2;
+  repeated string chains = 3;
+  repeated string asset_ids = 4;
+}
+
+message Event {
+  string id = 1;
+  string event_type = 2;
+  string source = 3; // blockchain, system, oracle
+  string chain = 4;
+  int64 timestamp = 5;
+  map<string, string> data = 6;
+  EventPayload payload = 7;
+}
+
+message EventPayload {
+  oneof payload {
+    BlockchainEventPayload blockchain_event = 1;
+    AssetEventPayload asset_event = 2;
+    TransactionEventPayload transaction_event = 3;
+    PriceEventPayload price_event = 4;
+  }
+}
+
+message BlockchainEventPayload {
+  string tx_hash = 1;
+  string contract_address = 2;
+  string from_address = 3;
+  string to_address = 4;
+  int64 amount = 5;
+  int64 block_number = 6;
+}
+
+message AssetEventPayload {
+  string asset_id = 1;
+  string name = 2;
+  string status = 3;
+  double valuation = 4;
+}
+
+message TransactionEventPayload {
+  string transaction_id = 1;
+  string type = 2;
+  string status = 3;
+  int64 amount = 4;
+}
+
+message PriceEventPayload {
+  string asset_id = 1;
+  double old_price = 2;
+  double new_price = 3;
+  double change_percentage = 4;
+}
+
+message PublishEventRequest {
+  Event event = 1;
+}
+
+message PublishEventResponse {
+  bool success = 1;
+  string event_id = 2;
+}
+
+message GetEventHistoryRequest {
+  string user_id = 1;
+  repeated string event_types = 2;
+  int64 from_timestamp = 3;
+  int64 to_timestamp = 4;
+  int32 limit = 5;
+}
+
+message GetEventHistoryResponse {
+  repeated Event events = 1;
+  int32 total = 2;
+}

@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package rwa.oracle;
+
+option go_package = "github.com/rohanranjan/custom-rwa-system/proto/oracle";
+
+// OracleService provides price and valuation data
+service OracleService {
+  // Get current price for an asset
+  rpc GetPrice(GetPriceRequest) returns (GetPriceResponse);
+  
+  // Get price history
+  rpc GetPriceHistory(GetPriceHistoryRequest) returns (GetPriceHistoryResponse);
+  
+  // Update asset valuation
+  rpc UpdateValuation(UpdateValuationRequest) returns (UpdateValuationResponse);
+  
+  // Stream price updates (server streaming)
+  rpc StreamPriceUpdates(StreamPriceUpdatesRequest) returns (stream PriceUpdate);
+}
+
+message GetPriceRequest {
+  string asset_id = 1;
+  string source = 2; // chainlink, custom, aggregated
+}
+
+message GetPriceResponse {
+  double price = 1;
+  string currency = 2;
+  int64 timestamp = 3;
+  string source = 4;
+}
+
+message GetPriceHistoryRequest {
+  string asset_id = 1;
+  int64 from_timestamp = 2;
+  int64 to_timestamp = 3;
+  string interval = 4; // 1h, 1d, 1w
+}
+
+message GetPriceHistoryResponse {
+  repeated PricePoint data_points = 1;
+}
+
+message PricePoint {
+  int64 timestamp = 1;
+  double price = 2;
+  double volume = 3;
+}
+
+message UpdateValuationRequest {
+  string asset_id = 1;
+  double new_valuation = 2;
+  string reason = 3;
+  string updated_by = 4;
+}
+
+message UpdateValuationResponse {
+  bool success = 1;
+  double old_valuation = 2;
+  double new_valuation = 3;
+}
+
+message StreamPriceUpdatesRequest {
+  repeated string asset_ids = 1;
+  int32 update_interval_seconds = 2;
+}
+
+message PriceUpdate {
+  string asset_id = 1;
+  double price = 2;
+  double change_24h = 3;
+  double change_percentage = 4;
+  int64 timestamp = 5;
+}
